@@ -4,14 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Driftless 隐私政策</title>
+  <link rel="icon" href="./icon.png">
   <style>
     :root {
       color-scheme: light;
-      --bg: #f7f5f2;
-      --text: #24201c;
-      --muted: #6f6860;
-      --line: #ded8d1;
-      --accent: #f47216;
+      --bg: #f6f8f4;
+      --text: #161a14;
+      --muted: #5a6354;
+      --line: #dce3d5;
+      --accent: #5e9e00;
       --panel: #ffffff;
     }
 
@@ -37,7 +38,7 @@
     article {
       background: var(--panel);
       border: 1px solid var(--line);
-      border-radius: 8px;
+      border-radius: 12px;
       padding: 28px;
     }
 
@@ -99,12 +100,46 @@
     }
 
     th {
-      background: #faf8f5;
+      background: #f2f6ee;
     }
 
     .meta {
       color: var(--muted);
       margin-bottom: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topbar a {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .topbar a.active {
+      background: #eef7dd;
+      border-color: var(--accent);
+      color: var(--accent);
     }
 
     @media (max-width: 640px) {
@@ -142,18 +177,26 @@
 <body>
   <main>
     <article>
+      <div class="topbar">
+        <strong>Driftless</strong>
+        <nav aria-label="Language and support">
+          <a href="./">支持与帮助 / Support</a>
+          <a class="active" href="./privacy-policy.html">简体中文</a>
+          <a href="./privacy-policy-en.html">English</a>
+        </nav>
+      </div>
       <h1>Driftless 隐私政策</h1>
       <p class="meta">
         生效日期：2026年6月30日<br>
-        更新日期：2026年10月4日（新增「实测步频与训练记录」）<br>
+        更新日期：2026年12月7日（适配 iOS 端与双端权限说明）<br>
         应用名称：Driftless<br>
-        Android 包名：com.idefeng.driftless<br>
+        应用标识（iOS Bundle ID / Android 包名）：com.idefeng.driftless<br>
         版本：1.2.0
       </p>
 
       <p>
         Driftless（以下简称“本应用”或“我们”）重视用户个人信息和隐私保护。
-        本政策说明我们在提供跑步步频节拍、训练计划、音色选择和播放控制等功能时，
+        本政策说明我们在提供跑步步频节拍、训练计划、音色选择、锁屏控制与训练记录等功能时，
         如何处理与保护用户信息。
       </p>
 
@@ -184,7 +227,7 @@
         <li>目标步频、当前步频和步频调节偏好；</li>
         <li>训练阶段名称、阶段时长和阶段步频；</li>
         <li>节拍音色、播放模式、共存播放设置；</li>
-        <li>应用语言、界面状态等基础偏好设置。</li>
+        <li>应用语言、界面主题等基础偏好设置。</li>
       </ul>
       <p>
         上述数据仅用于在本机恢复您的训练体验，保存在您的设备本地。
@@ -193,9 +236,9 @@
 
       <h3>2. 实测步频与训练记录（可选功能）</h3>
       <p>
-        「实测步频」默认关闭。只有在您于设置中主动开启后，本应用才会在节拍播放期间读取手机系统计步传感器
-        （Android 步伐检测器 / 计步器，iOS「运动与健身」计步数据）提供的累计步数，用于在本机计算您的实时步频，
-        以及与目标步频的「跟随率」。本应用不读取位置、心率或其他健康数据，也不记录跑步轨迹。
+        「实测步频」默认关闭。只有在您于设置中主动开启并授权后，本应用才会在节拍播放期间读取手机系统计步传感器
+        （iOS「运动与健身」CMPedometer 计步数据；Android 步伐检测器 / 计步器）提供的累计步数，用于在本机计算您的实时步频，
+        以及与目标步频的「跟随率」。本应用不读取位置、心率、Apple Health 健康档案或其他身体数据，也不记录跑步轨迹。
       </p>
       <p>
         每次节拍播放满 1 分钟后，本应用会在设备本地保存一条训练记录，包括：开始时间、播放时长、训练计划名称、
@@ -207,93 +250,102 @@
         您可以随时在设置中关闭「实测步频」或撤销系统授权，并可在「训练记录」页长按删除单条记录或清空全部记录。
       </p>
 
-      <h3>3. 联系我们时提供的信息</h3>
+      <h3>3. 训练分享卡片</h3>
+      <p>
+        当您选择分享某次训练或导出训练计划时，本应用仅在设备本地将统计结果渲染为图片或二维码，交由系统分享面板处理。
+        仅当您在 iOS 系统分享面板中主动选择「存储图像」时，系统才会使用「仅添加到照片」权限将图片写入相册；本应用不会读取您的相册内容。
+      </p>
+
+      <h3>4. 联系我们时提供的信息</h3>
       <p>
         如果您通过邮件或其他方式主动联系我们，我们可能会处理您提供的邮箱地址、
         联系内容、问题描述、设备型号、系统版本、应用版本等信息。
         这些信息仅用于回复咨询、定位问题、处理投诉或改进服务。
       </p>
 
-      <h3>4. 第三方 SDK 与统计分析</h3>
+      <h3>5. 第三方 SDK 与统计分析</h3>
       <p>
         当前版本未接入广告 SDK、统计分析 SDK、社交登录 SDK、支付 SDK、地图定位 SDK、
         第三方推送运营 SDK 或第三方崩溃上报 SDK。我们不会向第三方出售、出租或共享
-        用户个人信息。
+        用户个人信息，也不进行任何跨 App 追踪。
       </p>
 
       <h2>三、系统权限说明</h2>
       <p>
-        为实现应用功能或满足 Android 系统运行要求，本应用可能声明或申请以下权限。
-        我们会遵循最小必要原则，仅在相关功能需要时使用权限。
+        为实现应用功能并满足 iOS 与 Android 系统运行要求，本应用可能使用或申请以下权限。
+        我们会遵循最小必要原则，仅在相关功能需要时触发授权。
       </p>
 
       <table>
         <thead>
           <tr>
-            <th>权限名称</th>
+            <th>权限 / 系统能力</th>
+            <th>适用平台</th>
             <th>使用目的</th>
             <th>是否会收集个人信息</th>
           </tr>
         </thead>
         <tbody>
           <tr>
-            <td>网络访问权限（INTERNET）</td>
+            <td>运动与健身 / 身体活动权限<br>（iOS <code>NSMotionUsageDescription</code> / Android <code>ACTIVITY_RECOGNITION</code>）</td>
+            <td>iOS / Android</td>
             <td>
-              来自基础应用框架和系统运行能力。当前版本不通过网络上传训练设置或个人信息。
-            </td>
-            <td>当前版本不主动收集或上传个人信息。</td>
-          </tr>
-          <tr>
-            <td>通知权限（POST_NOTIFICATIONS）</td>
-            <td>
-              用于在训练运行时显示持续通知、播放状态和快捷控制按钮，便于您在后台或锁屏状态下控制节拍。
-            </td>
-            <td>不会读取通知内容，也不会收集其他应用通知信息。</td>
-          </tr>
-          <tr>
-            <td>前台服务权限（FOREGROUND_SERVICE / FOREGROUND_SERVICE_MEDIA_PLAYBACK）</td>
-            <td>
-              用于在切换应用、息屏或后台运行时继续播放步频节拍，并保持训练控制通知。
-            </td>
-            <td>不用于采集个人身份信息或位置轨迹。</td>
-          </tr>
-          <tr>
-            <td>身体活动权限（ACTIVITY_RECOGNITION，Android 10 及以上）</td>
-            <td>
-              仅在您开启「实测步频」时申请，用于读取系统计步传感器的步数，在本机计算实时步频与跟随率。
-              拒绝授权不影响节拍、训练计划等其他功能。
+              仅在您于设置中主动开启「实测步频」时申请，用于在节拍播放期间读取系统计步传感器的累计步数，在本机计算实时步频与跟随率。
+              拒绝授权不影响节拍播放、训练计划等核心功能。
             </td>
             <td>步数仅在本机计算并保存在本地训练记录中，不会上传或共享。</td>
           </tr>
           <tr>
-            <td>震动权限（VIBRATE）</td>
+            <td>后台音频播放<br>（iOS <code>UIBackgroundModes: audio</code> / Android 前台媒体服务）</td>
+            <td>iOS / Android</td>
             <td>
-              用于必要的系统交互反馈或训练控制反馈。
+              用于在锁屏、熄屏或切换至其他音乐 / 播客应用时持续输出稳定步频节拍，并与背景音乐混音或独占播放。
             </td>
+            <td>本应用不录音，不访问麦克风，也不采集任何音频内容。</td>
+          </tr>
+          <tr>
+            <td>实时活动 / 通知控制<br>（iOS <code>NSSupportsLiveActivities</code> / Android <code>POST_NOTIFICATIONS</code>）</td>
+            <td>iOS / Android</td>
+            <td>
+              用于在锁屏界面、灵动岛或系统通知中展示当前步频、阶段倒计时及 ±1 / 跳过阶段快捷控制按钮。
+            </td>
+            <td>不收集个人身份信息，也不读取其他应用的通知内容。</td>
+          </tr>
+          <tr>
+            <td>照片库仅写入权限<br>（iOS <code>NSPhotoLibraryAddUsageDescription</code>）</td>
+            <td>iOS</td>
+            <td>
+              仅在您点击分享训练卡片并在系统分享面板中选择「存储图像」时，将生成的 PNG 图片保存到系统相册。
+            </td>
+            <td>只写不读，不会扫描、读取或上传您相册中的任何照片。</td>
+          </tr>
+          <tr>
+            <td>网络访问能力</td>
+            <td>iOS / Android</td>
+            <td>
+              来自基础应用框架能力，用于应用启动或回到前台时向更新服务检查轻量化资源版本信息（无用户账号、无设备画像）。当前版本不上传训练记录或个人数据。
+            </td>
+            <td>不上传训练数据、步频或个人身份信息。</td>
+          </tr>
+          <tr>
+            <td>震动权限（<code>VIBRATE</code>）</td>
+            <td>Android</td>
+            <td>用于必要的系统交互反馈或训练控制反馈。</td>
             <td>不收集个人信息。</td>
           </tr>
           <tr>
-            <td>读取/写入外部存储权限（READ_EXTERNAL_STORAGE / WRITE_EXTERNAL_STORAGE，Android 12 及以下）</td>
-            <td>
-              该权限由基础构建框架声明。当前版本不会主动读取、扫描或上传您的照片、音频、视频、文件或媒体库内容。
-            </td>
-            <td>当前版本不通过该权限主动收集个人信息。</td>
-          </tr>
-          <tr>
-            <td>悬浮窗权限（SYSTEM_ALERT_WINDOW）</td>
-            <td>
-              该权限由 Android 构建配置声明。当前版本不会通过悬浮窗展示广告，也不会通过该权限采集个人信息。
-              如系统提示授权，您可以拒绝，不影响核心步频节拍功能。
-            </td>
-            <td>不通过该权限收集个人信息。</td>
+            <td>存储 / 悬浮窗兼容声明<br>（<code>READ/WRITE_EXTERNAL_STORAGE</code>、<code>SYSTEM_ALERT_WINDOW</code>）</td>
+            <td>Android</td>
+            <td>由基础构建配置在旧版 Android 上声明，当前版本不会通过这些权限读取媒体库或展示广告。</td>
+            <td>不通过这些权限收集个人信息。</td>
           </tr>
         </tbody>
       </table>
 
       <h2>四、我们如何存储信息</h2>
       <p>
-        当前版本的训练设置、偏好数据和训练记录保存在您的设备本地（训练记录最多保留最近 300 条）。我们不运营用于同步训练设置的云服务器，
-        不会将本地训练设置上传至远程服务器。
+        当前版本的训练设置、偏好数据和训练记录均保存在您的设备本地（训练记录最多保留最近 300 条）。我们不运营用于同步训练设置的云服务器，
+        不会将本地训练设置或步频数据上传至远程服务器。
       </p>
       <p>
         如果您卸载本应用，设备本地保存的应用数据通常会随系统卸载流程删除。
@@ -312,15 +364,15 @@
         在适用法律法规允许的范围内，您可以行使以下权利：
       </p>
       <ul>
-        <li>查询、复制、更正或删除您主动向我们提供的个人信息；</li>
+        <li>查询、复制、更正或删除您主动向我们提供的信息；</li>
         <li>撤回对非必要权限的授权；</li>
-        <li>要求解释本政策中的个人信息处理规则；</li>
-        <li>在应用「训练记录」页删除单条或全部训练记录，或通过卸载应用删除本地保存的全部数据；</li>
+        <li>要求解释本政策中的信息处理规则；</li>
+        <li>在应用「训练记录」页长按删除单条记录或一键清空全部训练记录，或通过卸载应用删除本地保存的全部数据；</li>
         <li>通过本政策列明的联系方式向我们投诉或提出个人信息保护请求。</li>
       </ul>
       <p>
-        您也可以通过 Android 系统设置管理通知、身体活动、存储、悬浮窗等权限。
-        拒绝非必要权限不会影响本应用的核心步频节拍功能，但可能影响后台通知控制等相关体验。
+        您也可以通过 iOS「设置 → Driftless」或 Android「系统设置 → 应用权限」随时管理运动与健身 / 身体活动、实时活动、通知、照片等权限。
+        拒绝非必要权限不会影响本应用的核心步频节拍功能。
       </p>
 
       <h2>七、未成年人保护</h2>
@@ -332,7 +384,7 @@
 
       <h2>八、政策更新</h2>
       <p>
-        如后续版本新增账号登录、云同步、统计分析、广告、支付、地图定位、社交分享、
+        如后续版本新增账号登录、云同步、统计分析、广告、支付、地图定位、
         第三方 SDK 或其他涉及个人信息处理的功能，我们会更新本隐私政策，
         并在应用内、应用商店页面或其他适当位置提示您阅读。
       </p>
@@ -343,13 +395,13 @@
 
       <h2>九、适用法律与争议处理</h2>
       <p>
-        本政策的订立、执行和解释适用中华人民共和国相关法律法规。
+        本政策的订立、执行和解释适用相关法律法规。
         因本政策或个人信息保护事项产生争议的，您可以先通过本政策列明的联系方式与我们沟通解决。
       </p>
 
       <h2>十、特别提示</h2>
       <p>
-        本政策根据当前版本功能、APK 权限声明和上架审核材料编写。
+        本政策根据当前版本功能、iOS 与 Android 平台权限声明及应用商店审核材料编写。
         如应用实际功能、权限、第三方 SDK 或数据处理方式发生变化，
         应在发布前同步更新本政策，确保隐私政策与应用实际行为一致。
       </p>

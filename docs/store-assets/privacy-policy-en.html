@@ -1,0 +1,292 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Driftless Privacy Policy</title>
+  <link rel="icon" href="./icon.png">
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f6f8f4;
+      --text: #161a14;
+      --muted: #5a6354;
+      --line: #dce3d5;
+      --accent: #5e9e00;
+      --panel: #ffffff;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.7;
+    }
+
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+
+    article {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    h1, h2, h3 {
+      line-height: 1.3;
+      margin: 0;
+    }
+
+    h1 {
+      font-size: 30px;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      border-top: 1px solid var(--line);
+      font-size: 21px;
+      margin-top: 30px;
+      padding-top: 24px;
+    }
+
+    h3 {
+      font-size: 17px;
+      margin-top: 18px;
+    }
+
+    p, ul {
+      margin: 12px 0 0;
+    }
+
+    ul {
+      padding-left: 22px;
+    }
+
+    li + li {
+      margin-top: 6px;
+    }
+
+    a {
+      color: var(--accent);
+    }
+
+    table {
+      border-collapse: collapse;
+      margin-top: 14px;
+      width: 100%;
+    }
+
+    th, td {
+      border: 1px solid var(--line);
+      padding: 10px;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f2f6ee;
+    }
+
+    .meta {
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 16px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .topbar a {
+      display: inline-block;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .topbar a.active {
+      background: #eef7dd;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    @media (max-width: 640px) {
+      main {
+        padding: 18px 12px 36px;
+      }
+
+      article {
+        padding: 20px 16px;
+      }
+
+      h1 {
+        font-size: 26px;
+      }
+
+      table, thead, tbody, tr, th, td {
+        display: block;
+      }
+
+      th {
+        border-bottom: 0;
+      }
+
+      tr + tr {
+        margin-top: 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <article>
+      <div class="topbar">
+        <strong>Driftless</strong>
+        <nav aria-label="Language and support">
+          <a href="./">Support / 支持与帮助</a>
+          <a href="./privacy-policy.html">简体中文</a>
+          <a class="active" href="./privacy-policy-en.html">English</a>
+        </nav>
+      </div>
+      <h1>Driftless Privacy Policy</h1>
+      <p class="meta">
+        Effective Date: June 30, 2026<br>
+        Last Updated: December 7, 2026 (iOS release &amp; cross-platform permissions)<br>
+        App Name: Driftless<br>
+        Identifier (iOS Bundle ID / Android Package): com.idefeng.driftless<br>
+        Version: 1.2.0
+      </p>
+
+      <p>
+        Driftless ("the App", "we", or "us") is a local-first running cadence metronome.
+        We respect your privacy and designed Driftless to work without user accounts,
+        analytics SDKs, advertising SDKs, or cloud data collection.
+      </p>
+
+      <h2>1. Developer &amp; Contact</h2>
+      <p>
+        Developer: idefeng<br>
+        Support &amp; Privacy Email: <a href="mailto:changdefeng06@gmail.com">changdefeng06@gmail.com</a>
+      </p>
+
+      <h2>2. Information We Collect and Process</h2>
+      <p>
+        Driftless does not require registration or sign-in. We do not collect your name, email address,
+        phone number, precise location, GPS routes, heart rate, Apple Health records, contacts,
+        photos, microphone audio, camera input, or payment information.
+      </p>
+
+      <h3>Local Preferences &amp; Training Plans</h3>
+      <p>
+        Your target cadence, selected beat sound, audio coexistence mode, visual theme, language preference,
+        and custom workout plans are stored strictly on your device so your setup persists between runs.
+        This data never leaves your device.
+      </p>
+
+      <h3>Measured Cadence &amp; Run History (Optional)</h3>
+      <p>
+        Measured cadence is off by default. Only if you explicitly enable it in Settings will Driftless
+        read step counts from your device's built-in pedometer (iOS Motion &amp; Fitness via
+        <code>CMPedometer</code>; Android Step Detector / Step Counter via <code>ACTIVITY_RECOGNITION</code>)
+        while beats are playing, in order to calculate your live cadence and on-beat follow rate on-device.
+      </p>
+      <p>
+        When a cadence session lasts at least 1 minute, Driftless saves a summary locally on your device
+        (start time, duration, plan name, target cadence, measured average cadence, follow rate, step count,
+        and 10-second chart points; up to the most recent 300 runs). None of this data is uploaded, shared,
+        or used for profiling.
+      </p>
+
+      <h3>Share Cards &amp; QR Plan Sharing</h3>
+      <p>
+        When you share a run card or export a workout plan, the image or QR code is generated locally on
+        your device and passed to the system share sheet. On iOS, the Photos add-only permission is used
+        solely if you choose "Save Image" inside the iOS share sheet. Driftless never reads your photo library.
+      </p>
+
+      <h3>No Third-Party Analytics, Ads, or Tracking</h3>
+      <p>
+        Driftless contains no advertising SDKs, analytics SDKs, crash-reporting SDKs, or cross-app tracking.
+        <code>NSPrivacyTracking</code> is <code>false</code>.
+      </p>
+
+      <h2>3. System Permissions</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Permission / Capability</th>
+            <th>Platform</th>
+            <th>Purpose</th>
+            <th>Data Collection</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Motion &amp; Fitness / Physical Activity<br>(<code>NSMotionUsageDescription</code> / <code>ACTIVITY_RECOGNITION</code>)</td>
+            <td>iOS / Android</td>
+            <td>Optional. Only requested when you turn on "Measured cadence" in Settings to read cumulative step counts while playing.</td>
+            <td>Processed and stored on-device only. Never uploaded or shared.</td>
+          </tr>
+          <tr>
+            <td>Background Audio<br>(iOS <code>UIBackgroundModes: audio</code> / Android media foreground service)</td>
+            <td>iOS / Android</td>
+            <td>Keeps the cadence beat playing accurately when the screen is locked or while listening to music/podcasts.</td>
+            <td>Playback only. No microphone access or audio recording.</td>
+          </tr>
+          <tr>
+            <td>Live Activities / Notifications<br>(iOS <code>NSSupportsLiveActivities</code> / Android <code>POST_NOTIFICATIONS</code>)</td>
+            <td>iOS / Android</td>
+            <td>Displays live BPM, phase countdown, and ±1 / skip controls on the Lock Screen and Dynamic Island.</td>
+            <td>Local display only. No personal data collected.</td>
+          </tr>
+          <tr>
+            <td>Photos Add-Only<br>(<code>NSPhotoLibraryAddUsageDescription</code>)</td>
+            <td>iOS</td>
+            <td>Allows saving a generated run share card image to Photos if you tap "Save Image" in the iOS share sheet.</td>
+            <td>Write-only on explicit user action. Cannot read existing photos.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>4. Data Storage, Retention &amp; Deletion</h2>
+      <p>
+        All settings, workout plans, and run history stay on your device. You can delete individual runs
+        or clear all run history anytime inside Settings → Run history, disable Measured cadence or revoke
+        system permissions in iOS/Android Settings, or uninstall the app to remove all local data.
+      </p>
+
+      <h2>5. Contact &amp; Updates</h2>
+      <p>
+        If you email us at <a href="mailto:changdefeng06@gmail.com">changdefeng06@gmail.com</a> for support,
+        we use your message solely to respond to your inquiry. If a future version introduces optional cloud
+        features or changes how data is handled, we will update this policy before release.
+      </p>
+    </article>
+  </main>
+</body>
+</html>
