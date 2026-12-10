@@ -84,18 +84,23 @@ private func countdownText(_ endTime: Date) -> some View {
 // MARK: - ±1 / skip control row (interactive on iOS 17+)
 
 private struct CadenceControls: View {
+  var showSkip: Bool
   var body: some View {
     HStack(spacing: 10) {
       if #available(iOS 17.0, *) {
         Button(intent: AdjustCadenceIntent("dec")) { ControlLabel(text: "−1", filled: false) }
           .buttonStyle(.plain)
-        Button(intent: AdjustCadenceIntent("skip")) { ControlLabel(text: "▷", filled: true) }
-          .buttonStyle(.plain)
+        if showSkip {
+          Button(intent: AdjustCadenceIntent("skip")) { ControlLabel(text: "▷", filled: true) }
+            .buttonStyle(.plain)
+        }
         Button(intent: AdjustCadenceIntent("inc")) { ControlLabel(text: "+1", filled: false) }
           .buttonStyle(.plain)
       } else {
         ControlLabel(text: "−1", filled: false)
-        ControlLabel(text: "▷", filled: true)
+        if showSkip {
+          ControlLabel(text: "▷", filled: true)
+        }
         ControlLabel(text: "+1", filled: false)
       }
     }
@@ -144,7 +149,7 @@ private struct LockScreenView: View {
             .foregroundStyle(Color.warmInk)
         }
         Spacer()
-        if hasCountdown {
+        if hasCountdown && state.running {
           HStack(spacing: 4) {
             Text(state.remainingLabel).font(.system(size: 12)).foregroundStyle(Color.warmMuted)
             countdownText(state.endTime)
@@ -166,7 +171,7 @@ private struct LockScreenView: View {
         FootprintPair(size: 44)
       }
 
-      CadenceControls()
+      CadenceControls(showSkip: state.phaseCount > 1 && hasCountdown)
     }
     .padding(16)
     .activityBackgroundTint(Color.cardBg)
@@ -184,8 +189,14 @@ struct DriftlessLiveActivity: Widget {
       DynamicIsland {
         DynamicIslandExpandedRegion(.leading) {
           VStack(alignment: .leading, spacing: 2) {
-            Text(context.state.phaseName).font(.system(size: 13, weight: .bold)).foregroundStyle(Color.brandLight)
-            Text(context.state.phaseProgressText).font(.system(size: 11)).foregroundStyle(Color.warmMuted)
+            Text(context.state.phaseName.isEmpty ? "Driftless" : context.state.phaseName)
+              .font(.system(size: 13, weight: .bold))
+              .foregroundStyle(Color.brandLight)
+            if !context.state.phaseProgressText.isEmpty {
+              Text(context.state.phaseProgressText)
+                .font(.system(size: 11))
+                .foregroundStyle(Color.warmMuted)
+            }
           }
         }
         DynamicIslandExpandedRegion(.trailing) {
@@ -198,7 +209,7 @@ struct DriftlessLiveActivity: Widget {
           FootprintPair(size: 30)
         }
         DynamicIslandExpandedRegion(.bottom) {
-          CadenceControls()
+          CadenceControls(showSkip: context.state.phaseCount > 1 && context.state.endTime.timeIntervalSince1970 > 1)
         }
       } compactLeading: {
         FootprintPair(size: 20)

@@ -1,0 +1,4 @@
+• First iOS App Store release (v1.2.0): sample-accurate background audio cadence metronome, Lock Screen Live Activities, and Dynamic Island controls
+• Audio coexistence: layer cleanly over Apple Music and podcasts with independent beat volume, optional ducking, or exclusive mode
+• Measured cadence & run log: optional Motion & Fitness step sensing shows live on-beat follow rate, local 7-day history, and exportable share cards
+• Structured intervals: 5 built-in templates, gradual cadence ramps, beat-aligned countdown cues, and QR plan sharing

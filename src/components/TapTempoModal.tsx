@@ -84,7 +84,7 @@ export function TapTempoModal({ visible, onClose }: TapTempoModalProps) {
             ]}
             onPress={handleTap}
           >
-            <Text style={[styles.bpmValue, { color: detectedBpm ? c.brandText : c.textFaint }]}>
+            <Text allowFontScaling={false} style={[styles.bpmValue, { color: detectedBpm ? c.brandText : c.textFaint }]}>
               {detectedBpm ? detectedBpm : '--'}
             </Text>
             <Text style={[styles.tapHint, { color: c.textMuted }]}>

@@ -54,6 +54,9 @@ export const CadenceAudio = {
   addInterruptedListener(listener: (event: InterruptedEvent) => void): EventSubscription | null {
     return Native ? Native.addListener('onInterrupted', listener) : null;
   },
+  addResumedListener(listener: () => void): EventSubscription | null {
+    return Native ? Native.addListener('onResumed', listener) : null;
+  },
 };
 
 export default CadenceAudio;

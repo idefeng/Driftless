@@ -1,0 +1,1 @@
+running,cadence,metronome,spm,interval,tempo,marathon,pacing,workout,runner,live activity

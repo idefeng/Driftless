@@ -269,7 +269,6 @@ export function CadenceProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // 暂停播放：停引擎，并冻结训练倒计时（记住剩余秒数，恢复时按绝对时间戳重建）。
-  // 耳机拔出/蓝牙断开等系统打断（onInterrupted）也走同一路径。
   const pausePlayback = useCallback(() => {
     if (running) {
       pausedRemainingRef.current = Math.max(0, Math.ceil((phaseEndRef.current - Date.now()) / 1000));
@@ -277,6 +276,24 @@ export function CadenceProvider({ children }: { children: React.ReactNode }) {
     engine.stop();
     setIsPlaying(false);
   }, [engine, running]);
+
+  // 耳机拔出 / 蓝牙断开 / 来电打断时原生层自行暂停并上报 onInterrupted：仅同步 JS 状态，
+  // 不回写 engine.stop()，以免抹掉短暂中断（来电/闹钟）恢复所需的原生状态。
+  const syncPausedFromNative = useCallback(() => {
+    if (running) {
+      pausedRemainingRef.current = Math.max(0, Math.ceil((phaseEndRef.current - Date.now()) / 1000));
+    }
+    setIsPlaying(false);
+  }, [running]);
+
+  const syncResumedFromNative = useCallback(() => {
+    if (running && pausedRemainingRef.current != null) {
+      phaseEndRef.current = Date.now() + pausedRemainingRef.current * 1000;
+      setPhaseEndAtMs(phaseEndRef.current);
+      pausedRemainingRef.current = null;
+    }
+    setIsPlaying(true);
+  }, [running]);
 
   const togglePlay = useCallback(() => {
     if (isPlaying) {
@@ -443,14 +460,17 @@ export function CadenceProvider({ children }: { children: React.ReactNode }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [engine]);
 
-  // Android: the native engine pauses itself on headphone unplug / Bluetooth
-  // disconnect (PRD §4.1) without going through `togglePlay`, so it reports
-  // back via "onInterrupted" — otherwise the play button and lock-screen
-  // notification would keep showing "playing" while the beat is actually silent.
+  // iOS/Android: the native engine pauses itself on interruption or headphone unplug /
+  // Bluetooth disconnect (PRD §4.1) without going through `togglePlay`, and may
+  // auto-resume after transient interruptions — keep JS play button & lock-screen UI in sync.
   useEffect(() => {
-    const sub = CadenceAudio.addInterruptedListener(pausePlayback);
-    return () => sub?.remove();
-  }, [pausePlayback]);
+    const interruptedSub = CadenceAudio.addInterruptedListener(syncPausedFromNative);
+    const resumedSub = CadenceAudio.addResumedListener(syncResumedFromNative);
+    return () => {
+      interruptedSub?.remove();
+      resumedSub?.remove();
+    };
+  }, [syncPausedFromNative, syncResumedFromNative]);
 
   // ── Workout session ──────────────────────────────────────────────
   const startWorkout = useCallback(() => {
@@ -699,12 +719,15 @@ export function CadenceProvider({ children }: { children: React.ReactNode }) {
         };
   });
 
+  const runningRef = useRef(running);
+  runningRef.current = running;
+
   // Lock-screen ±1 / skip controls feed back into cadence state.
   useEffect(() => {
     const sub = CadenceLive.addActionListener(({ action }) => {
       if (action === 'inc') step(1);
       else if (action === 'dec') step(-1);
-      else if (action === 'skip') skipPhase();
+      else if (action === 'skip' && runningRef.current) skipPhase();
     });
     return () => sub?.remove();
   }, [step, skipPhase]);

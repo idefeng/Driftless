@@ -14,6 +14,14 @@ export const CadenceSteps = {
   isSupported(): boolean {
     return Native != null && Native.isSupported();
   },
+  async hasPermission(): Promise<boolean> {
+    if (!Native) return false;
+    return Native.hasPermission();
+  },
+  async requestPermission(): Promise<boolean> {
+    if (!Native) return false;
+    return Native.requestPermission();
+  },
   start(): void {
     Native?.start();
   },

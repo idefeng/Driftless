@@ -43,6 +43,10 @@ class CadenceStepsModule : Module() {
         sm.getDefaultSensor(Sensor.TYPE_STEP_COUNTER) != null
     }
 
+    AsyncFunction("hasPermission") { true }
+
+    AsyncFunction("requestPermission") { true }
+
     Function("start") { begin() }
 
     Function("stop") { end() }

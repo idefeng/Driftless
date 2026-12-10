@@ -18,7 +18,7 @@ interface SessionApi {
   measureSupported: boolean;
   /** 用户开启了「实测步频」且已授权。 */
   measureEnabled: boolean;
-  /** 开启时会申请 ACTIVITY_RECOGNITION（Android 10+）；返回最终是否开启成功。 */
+  /** 开启时会申请运动权限（Android 10+ ACTIVITY_RECOGNITION / iOS CMPedometer）；返回最终是否开启成功。 */
   setMeasureEnabled: (on: boolean) => Promise<boolean>;
   /** 播放中的实测步频；未开启 / 没在跑时为 null。 */
   liveSpm: number | null;
@@ -36,13 +36,14 @@ interface SessionApi {
 const Ctx = createContext<SessionApi | null>(null);
 
 async function requestActivityPermission(): Promise<boolean> {
-  // Android 10 (API 29) 起计步传感器需要运行时授权；iOS 由 CMPedometer 首次启动时系统弹窗。
+  if (Platform.OS === 'ios') return CadenceSteps.requestPermission();
   if (Platform.OS !== 'android' || (Platform.Version as number) < 29) return true;
   const result = await PermissionsAndroid.request(PermissionsAndroid.PERMISSIONS.ACTIVITY_RECOGNITION);
   return result === PermissionsAndroid.RESULTS.GRANTED;
 }
 
 async function hasActivityPermission(): Promise<boolean> {
+  if (Platform.OS === 'ios') return CadenceSteps.hasPermission();
   if (Platform.OS !== 'android' || (Platform.Version as number) < 29) return true;
   return PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACTIVITY_RECOGNITION);
 }

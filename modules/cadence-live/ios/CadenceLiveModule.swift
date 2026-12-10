@@ -26,7 +26,8 @@ public class CadenceLiveModule: Module {
 
     Events("onAction")
 
-    OnCreate {
+    OnCreate { [weak self] in
+      guard let self = self else { return }
       self.actionObserver = NotificationCenter.default.addObserver(
         forName: .driftlessCadenceAction,
         object: nil,
@@ -83,7 +84,9 @@ public class CadenceLiveModule: Module {
   private func startActivity(_ s: LiveSessionRecord) {
     guard #available(iOS 16.2, *) else { return }
     guard ActivityAuthorizationInfo().areActivitiesEnabled else { return }
-    endAllActivities() // never run two at once — also reaps orphans left by a killed process
+    // Snapshot existing activities before requesting the new one so async
+    // cleanup can never race and dismiss the newly created activity.
+    let stale = Activity<DriftlessActivityAttributes>.activities
 
     let attributes = DriftlessActivityAttributes(appName: "Driftless")
     let content = ActivityContent(state: makeContentState(s), staleDate: nil)
@@ -94,14 +97,20 @@ public class CadenceLiveModule: Module {
         pushType: nil
       )
       currentActivity = activity
+      for old in stale where old.id != activity.id {
+        Task { await old.end(nil, dismissalPolicy: .immediate) }
+      }
     } catch {
       NSLog("CadenceLive: start failed: \(error)")
     }
   }
 
   private func updateActivity(_ s: LiveSessionRecord) {
-    guard #available(iOS 16.2, *),
-          let activity = currentActivity as? Activity<DriftlessActivityAttributes> else { return }
+    guard #available(iOS 16.2, *) else { return }
+    let activity = (currentActivity as? Activity<DriftlessActivityAttributes>)
+      ?? Activity<DriftlessActivityAttributes>.activities.first
+    guard let activity else { return }
+    currentActivity = activity
     let content = ActivityContent(state: makeContentState(s), staleDate: nil)
     Task { await activity.update(content) }
   }

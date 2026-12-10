@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, Pressable, ScrollView, Alert, ActivityIndicator } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { View, Text, StyleSheet, Pressable, ScrollView, Alert, ActivityIndicator, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import * as Updates from 'expo-updates';
 import Constants from 'expo-constants';
@@ -20,11 +20,16 @@ export default function Settings() {
   const { plans, sound, coexist } = useCadence();
   const { measureSupported, measureEnabled, setMeasureEnabled, history } = useSession();
   const [checkingOta, setCheckingOta] = useState(false);
+  const tapCountRef = useRef(0);
+  const lastTapAtRef = useRef(0);
 
   const toggleMeasure = async (on: boolean) => {
     const ok = await setMeasureEnabled(on);
     if (on && !ok && measureSupported) {
-      Alert.alert(t('measure.deniedTitle'), t('measure.deniedMessage'));
+      Alert.alert(
+        t('measure.deniedTitle'),
+        Platform.OS === 'ios' ? t('measure.deniedMessageIos') : t('measure.deniedMessage'),
+      );
     }
   };
 
@@ -51,8 +56,6 @@ export default function Settings() {
   ];
 
   const appVersion = Constants.expoConfig?.version || '1.2.0';
-  const updateId = Updates.updateId ? Updates.updateId.slice(0, 8) : null;
-  const channel = Updates.channel || 'production';
 
   const languageSub =
     languagePreference === 'system'
@@ -78,7 +81,7 @@ export default function Settings() {
         Alert.alert(
           language === 'zh' ? 'OTA 诊断结果' : 'OTA Diagnostics',
           language === 'zh'
-            ? '当前为开发调试环境 (__DEV__=true)。\n\nOTA 功能在开发包中已禁用。请使用打包生成的独立 Release APK 进行更新测试。'
+            ? '当前为开发调试环境 (__DEV__=true)。\n\nOTA 功能在开发包中已禁用。请使用打包生成的独立 Release 安装包进行更新测试。'
             : 'Currently in __DEV__ mode. OTA updates are disabled in development builds. Test with a Release build.',
         );
         return;
@@ -160,13 +163,20 @@ export default function Settings() {
       sub: coexist === 'mix' ? t('home.coexistMix') : t('home.coexistExclusive'),
       onPress: () => router.push('/coexist'),
     },
-    {
-      title: language === 'zh' ? '检查 OTA 热更新与诊断' : 'OTA Update & Diagnostics',
-      sub: language === 'zh' ? '手动检查 EAS 更新并查看当前 Channel / Runtime' : 'Check EAS update & inspect environment',
-      onPress: handleCheckOta,
-      rightIcon: checkingOta ? <ActivityIndicator size="small" color={c.brand} /> : <ChevronRightIcon />,
-    },
   ];
+
+  const handleVersionTap = () => {
+    const now = Date.now();
+    if (now - lastTapAtRef.current > 2000) {
+      tapCountRef.current = 0;
+    }
+    lastTapAtRef.current = now;
+    tapCountRef.current += 1;
+    if (tapCountRef.current >= 5) {
+      tapCountRef.current = 0;
+      void handleCheckOta();
+    }
+  };
 
   return (
     <Screen>
@@ -225,7 +235,7 @@ export default function Settings() {
 
         {/* General Settings Group */}
         <Text style={[styles.sectionTitle, { color: c.textFaint, marginTop: 22 }]}>
-          {language === 'zh' ? '常规偏好与诊断' : 'General & Diagnostics'}
+          {language === 'zh' ? '常规偏好' : 'General'}
         </Text>
         <View style={[styles.group, { backgroundColor: c.card, shadowOpacity: isDark ? 0 : 0.05 }]}>
           {rows.map((row, i) => (
@@ -240,23 +250,21 @@ export default function Settings() {
                   <Text style={[styles.rowTitle, { color: c.text }]}>{row.title}</Text>
                   <Text style={[styles.rowSub, { color: c.textFaint }]}>{row.sub}</Text>
                 </View>
-                {row.rightIcon || <ChevronRightIcon />}
+                <ChevronRightIcon />
               </View>
             </Pressable>
           ))}
         </View>
 
-        {/* Version Footer */}
-        <View style={styles.footer}>
-          <Text style={[styles.footerTitle, { color: c.textMuted }]}>
-            Driftless v{appVersion}
-          </Text>
-          <Text style={[styles.footerSub, { color: c.textFaint }]}>
-            {updateId
-              ? `OTA Update: ${updateId} (${channel})`
-              : `Embedded Build (${channel})`}
-          </Text>
-        </View>
+        {/* Version Footer (5 consecutive taps open OTA diagnostics) */}
+        <Pressable onPress={handleVersionTap} hitSlop={8} style={styles.footer}>
+          <View style={styles.footerRow}>
+            <Text style={[styles.footerTitle, { color: c.textMuted }]}>
+              Driftless v{appVersion}
+            </Text>
+            {checkingOta && <ActivityIndicator size="small" color={c.brand} />}
+          </View>
+        </Pressable>
       </ScrollView>
     </Screen>
   );
@@ -323,13 +331,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 2,
   },
+  footerRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
   footerTitle: {
     fontFamily: fonts.bodyBold,
     fontSize: 13,
     letterSpacing: 0.5,
-  },
-  footerSub: {
-    fontFamily: fonts.bodyMedium,
-    fontSize: 11,
   },
 });

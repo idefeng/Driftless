@@ -1,0 +1,16 @@
+App Review Notes for Driftless (v1.2.0)
+
+1. No Login / Zero-Account Offline App
+Driftless does not require any account, sign-in, or demo credentials. All workout plans, settings, and run history are stored locally on the device.
+
+2. Background Audio Usage (UIBackgroundModes: audio)
+Driftless is an active running cadence metronome. Runners lock their iPhone or switch to music/workout apps while continuing to hear sample-accurate cadence beats via AVAudioEngine. Users can test this immediately by tapping Play on the home screen, then locking the device or switching apps — beats continue playing in the background and coexist with Apple Music/podcasts by default (configurable in Coexistence settings).
+
+3. Live Activities & Dynamic Island (NSSupportsLiveActivities)
+While beats are playing, Driftless starts an ActivityKit Live Activity showing current SPM, active workout phase countdown (when running a structured plan), and interactive ±1 SPM / Skip Phase controls on the Lock Screen and Dynamic Island.
+
+4. Motion & Fitness Permission (NSMotionUsageDescription)
+"Measured cadence" is optional and off by default. It can be enabled in Settings → Run data → Measured cadence, which triggers CMPedometer authorization to measure real-time running cadence on-device while playing. Denying permission leaves all metronome and interval plan features working normally.
+
+5. Photos Add-Only Permission (NSPhotoLibraryAddUsageDescription)
+Only triggered when a user opens a run summary share card, taps "Share image", and explicitly picks "Save Image" in the iOS share sheet.

@@ -44,7 +44,7 @@ export const ShareCard = forwardRef<View, { record: SessionRecord }>(function Sh
       </Text>
 
       <View style={styles.hero}>
-        <Text style={styles.heroValue}>
+        <Text allowFontScaling={false} style={styles.heroValue}>
           {hasFollow ? Math.round((record.followRate as number) * 100) : record.avgTarget}
           <Text style={styles.heroUnit}>{hasFollow ? '%' : ' SPM'}</Text>
         </Text>
@@ -103,13 +103,14 @@ const styles = StyleSheet.create({
   heroValue: {
     fontFamily: fonts.displayBold,
     fontSize: 72,
-    lineHeight: 78,
+    lineHeight: 82,
     color: brand.base,
     letterSpacing: -3,
     fontVariant: ['tabular-nums'],
+    includeFontPadding: false,
   },
   heroUnit: { fontSize: 28, letterSpacing: 0, color: brand.base },
-  heroLabel: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: p.textMuted, marginTop: -2 },
+  heroLabel: { fontFamily: fonts.bodySemiBold, fontSize: 13, color: p.textMuted, marginTop: -6 },
   stats: {
     flexDirection: 'row',
     marginTop: 20,

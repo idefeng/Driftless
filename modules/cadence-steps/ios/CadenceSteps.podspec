@@ -3,11 +3,10 @@ Pod::Spec.new do |s|
   s.version        = '1.0.0'
   s.summary        = 'Step sensing for measured cadence'
   s.description    = 'Reports cumulative step counts from the platform step sensor.'
-  s.author         = ''
+  s.author         = 'idefeng'
   s.homepage       = 'https://docs.expo.dev/modules/'
   s.platforms      = {
-    :ios => '16.4',
-    :tvos => '16.4'
+    :ios => '16.4'
   }
   s.source         = { git: '' }
   s.static_framework = true

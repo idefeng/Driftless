@@ -1,0 +1,31 @@
+Driftless is a zero-drift running cadence metronome built for iPhone — one beat, one step, locked in.
+
+Every beat is scheduled directly against the hardware audio clock with sample accuracy, so your rhythm never creeps faster or slower even over multi-hour runs. Open and run immediately: no account, no cloud tracking, and everything stays on your iPhone.
+
+ONE BEAT, ONE STEP
+Alternating left and right footprints on the home screen land in time with the beat — one glance and you're back in rhythm.
+
+LIVE ACTIVITIES & DYNAMIC ISLAND
+Keep track of your cadence and interval countdown from the Lock Screen or Dynamic Island, and tap −1 / +1 or skip phase without unlocking your iPhone.
+
+KEEP YOUR MUSIC PLAYING
+Powered by AVAudioEngine coexistence, the beat layers cleanly over Apple Music or podcasts without pausing them. Switch to Exclusive mode when you want silence behind the beat, adjust beat volume independently, or enable light background ducking.
+
+INTERVALS THAT SHIFT FOR YOU
+Build custom workouts from warm-up, cruise, and sprint phases, each with its own duration and target SPM.
+• Gradual ramps: glide smoothly to the next phase's cadence over 10, 20, or 30 seconds.
+• Phase-change cue: a 3-second countdown before each phase ends, landing right on the beat.
+• Share plans with training partners via QR code.
+• Five built-in templates — easy run, cadence builder, tempo, intervals, and long run — ready in one tap.
+
+MEASURED CADENCE: KNOW IF YOU KEPT UP
+Turn on Measured cadence in Settings to use your iPhone's Motion & Fitness step sensor while beats play, showing live how well you're holding target cadence. Runs of 1 minute or longer are saved locally with time, average cadence, steps, and a cadence chart, plus a 7-day summary and instant share cards. Step data never leaves your iPhone.
+
+5 SOUNDS + ACCENT BEATS
+Electronic beep, wood block, classic click, bubble, and droplet — crisp even next to traffic. Add an accent every 2 or 4 beats to feel your left/right stride.
+
+MADE FOR BLIND CONTROL
+Huge ±1 buttons fill the bottom of the screen; hold to accelerate stepping, or swipe up/down on the cadence number while running.
+
+CLEAR AT NIGHT AND IN THE SUN
+High-contrast black and volt-green palette, plus a high-visibility white "Solar" mode for bright sunlight and optional keep-screen-awake.

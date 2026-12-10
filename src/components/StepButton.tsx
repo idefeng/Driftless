@@ -31,8 +31,8 @@ export function StepButton({
   const { c, isDark } = useTheme();
   const { t } = useI18n();
   const { height: windowHeight } = useWindowDimensions();
-  // PRD §3.3:1/4 屏高的盲操按钮，带最小高度兜底，平板不再失真。
-  const resolvedHeight = height ?? Math.max(180, Math.round(windowHeight * 0.25));
+  // PRD §3.3:1/4 屏高的盲操按钮，带最小高度兜底，小屏与平板不再失真。
+  const resolvedHeight = height ?? Math.max(windowHeight < 740 ? 156 : 180, Math.round(windowHeight * 0.25));
   const hintText = hint ?? t('step.holdToRepeat');
   const delta = sign === '+' ? 1 : -1;
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -84,12 +84,15 @@ export function StepButton({
       ]}
     >
       <Text
+        allowFontScaling={false}
         style={{
           fontFamily: fonts.displaySemiBold,
           fontSize: glyphSize,
-          lineHeight: glyphSize * 0.86,
+          lineHeight: Math.ceil(glyphSize * 1.04),
           color: c.brandText,
-          marginTop: -8,
+          marginTop: -10,
+          marginBottom: -14,
+          includeFontPadding: false,
         }}
       >
         {sign}

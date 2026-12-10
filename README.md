@@ -136,7 +136,7 @@ pnpm exec expo run:ios      # 或 pnpm exec expo run:android
 - ✅ `expo prebuild` 双平台生成无误
 - ✅ Web 构建导出，WebAudio 引擎真实按 `AudioContext.currentTime` 排入节拍、零运行时报错
 - ✅ Android debug build 已在 USB 真机上完成构建、安装与启动验证
-- ⚠️ iOS 原生编译仍需配置 Apple Team ID 后再验证
+- ✅ iOS 原生编译已通过（`expo prebuild --platform ios --clean` + `xcodebuild` Simulator 全量编译成功，含 `DriftlessWidget` 灵动岛扩展与 `AdjustCadenceIntent` 元数据；待配置 Apple 开发者签名后走 EAS 提审上架，详见 [iOS 上架指南](docs/ios-store-launch-guide.md)）
 
 ## 已落地的系统能力
 

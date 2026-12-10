@@ -63,6 +63,12 @@ private final class RTState {
       return
     }
   }
+
+  func clearVoices() {
+    for v in 0..<RTState.voiceCount {
+      voiceActive[v] = false
+    }
+  }
 }
 
 public class CadenceAudioModule: Module {
@@ -80,7 +86,7 @@ public class CadenceAudioModule: Module {
   public func definition() -> ModuleDefinition {
     Name("CadenceAudio")
 
-    Events("onBeat", "onInterrupted")
+    Events("onBeat", "onInterrupted", "onResumed")
 
     Property("isRunning") { [weak self] () -> Bool in
       return self?.rt.running ?? false
@@ -93,8 +99,10 @@ public class CadenceAudioModule: Module {
     Function("start") { (bpm: Double) in
       // prepare first: it resolves the session sample rate the interval depends on.
       if !self.prepared { self.prepare(mix: self.mixWithOthers) }
+      self.wasRunningBeforeInterruption = false
       self.rt.rampActive = false
       self.rt.cuePending = false
+      self.rt.clearVoices()
       self.currentBpm = clampBpm(bpm)
       self.rt.intervalSamples = self.intervalSamplesFor(bpm)
       self.rt.samplesUntilNextBeat = 0 // fire the first beat immediately
@@ -145,13 +153,15 @@ public class CadenceAudioModule: Module {
     }
 
     Function("setMixWithOthers") { (mix: Bool) in
+      let switchedToMix = !self.mixWithOthers && mix
       self.mixWithOthers = mix
-      try? self.configureSession(mix: mix)
+      self.reconfigureActiveSession(notifyOthers: switchedToMix)
     }
 
     Function("setDucking") { (duck: Bool) in
+      let turnedOffDucking = self.ducking && !duck
       self.ducking = duck
-      try? self.configureSession(mix: self.mixWithOthers)
+      self.reconfigureActiveSession(notifyOthers: turnedOffDucking)
     }
 
     OnDestroy {
@@ -178,8 +188,25 @@ public class CadenceAudioModule: Module {
     // must not grab the session (exclusive mode would cut off other apps'
     // music before the user presses play). Activation happens in
     // ensureEngineRunning(), deactivation in stopPlayback().
-    sampleRate = session.sampleRate
+    let sr = session.sampleRate
+    sampleRate = sr > 0 ? sr : 48000.0
     rt.sampleRate = sampleRate
+  }
+
+  private func reconfigureActiveSession(notifyOthers: Bool) {
+    let wasActive = rt.running && engine.isRunning
+    if wasActive && notifyOthers {
+      engine.pause()
+      try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
+    }
+    do {
+      try configureSession(mix: mixWithOthers)
+    } catch {
+      NSLog("CadenceAudio: session reconfigure failed: \(error)")
+    }
+    if wasActive {
+      ensureEngineRunning()
+    }
   }
 
   private func prepare(mix: Bool) {
@@ -195,8 +222,21 @@ public class CadenceAudioModule: Module {
     }
 
     synthesizeClicks()
+    setupSourceNode()
 
-    let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2)!
+    registerSessionObservers()
+    prepared = true
+  }
+
+  private func setupSourceNode() {
+    if let oldNode = sourceNode {
+      engine.detach(oldNode)
+      sourceNode = nil
+    }
+    guard let format = AVAudioFormat(standardFormatWithSampleRate: sampleRate, channels: 2) else {
+      NSLog("CadenceAudio: invalid audio format for sampleRate \(sampleRate)")
+      return
+    }
     let rt = self.rt // local; captured unowned below to avoid ARC in the render loop
     let node = AVAudioSourceNode(format: format) { [unowned rt] _, _, frameCount, ablPointer in
       let abl = UnsafeMutableAudioBufferListPointer(ablPointer)
@@ -261,18 +301,19 @@ public class CadenceAudioModule: Module {
     engine.attach(node)
     engine.connect(node, to: engine.mainMixerNode, format: format)
     engine.prepare()
-
-    registerSessionObservers()
-    prepared = true
   }
 
-  private func ensureEngineRunning() {
-    guard prepared, !engine.isRunning else { return }
+  @discardableResult
+  private func ensureEngineRunning() -> Bool {
+    guard prepared else { return false }
+    if engine.isRunning { return true }
     do {
       try AVAudioSession.sharedInstance().setActive(true)
       try engine.start()
+      return true
     } catch {
       NSLog("CadenceAudio: engine start failed: \(error)")
+      return false
     }
   }
 
@@ -354,8 +395,16 @@ public class CadenceAudioModule: Module {
 
   /// Pause the engine and release the audio session so other apps' audio can
   /// resume. Used by stop() and by route changes we pause for ourselves.
+  private func freeClickBuffers() {
+    for ptr in rt.bufPtrs { ptr.deallocate() }
+    rt.bufPtrs.removeAll()
+    rt.bufLens.removeAll()
+  }
+
   private func stopPlayback() {
+    wasRunningBeforeInterruption = false
     rt.running = false
+    rt.clearVoices()
     engine.pause()
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
@@ -376,6 +425,12 @@ public class CadenceAudioModule: Module {
       name: AVAudioSession.routeChangeNotification,
       object: session
     )
+    NotificationCenter.default.addObserver(
+      self,
+      selector: #selector(handleConfigurationChange(_:)),
+      name: .AVAudioEngineConfigurationChange,
+      object: engine
+    )
   }
 
   @objc private func handleInterruption(_ note: Notification) {
@@ -384,13 +439,15 @@ public class CadenceAudioModule: Module {
           let type = AVAudioSession.InterruptionType(rawValue: raw) else { return }
     switch type {
     case .began:
-      wasRunningBeforeInterruption = rt.running
+      let wasRunning = rt.running
+      wasRunningBeforeInterruption = wasRunning
       rt.running = false
+      rt.clearVoices()
       engine.pause()
       // JS didn't initiate this stop — tell it so the play button / lock-screen
       // UI stays in sync (same contract as Android's onInterrupted). The system
       // owns the session during the interruption, so no setActive(false) here.
-      if wasRunningBeforeInterruption {
+      if wasRunning {
         sendEvent("onInterrupted", ["reason": "interrupted"])
       }
     case .ended:
@@ -400,12 +457,43 @@ public class CadenceAudioModule: Module {
       } else {
         shouldResume = false
       }
-      if shouldResume && wasRunningBeforeInterruption {
-        ensureEngineRunning()
+      let canResume = shouldResume && wasRunningBeforeInterruption
+      wasRunningBeforeInterruption = false
+      if canResume {
+        rt.clearVoices()
+        rt.samplesUntilNextBeat = 0
         rt.running = true
+        if ensureEngineRunning() {
+          sendEvent("onResumed", [:])
+        } else {
+          rt.running = false
+        }
       }
     @unknown default:
       break
+    }
+  }
+
+  @objc private func handleConfigurationChange(_ note: Notification) {
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self, self.prepared else { return }
+      let sessionRate = AVAudioSession.sharedInstance().sampleRate
+      let newRate = sessionRate > 0 ? sessionRate : self.sampleRate
+      if abs(newRate - self.sampleRate) > 0.5 {
+        self.engine.stop()
+        self.rt.clearVoices()
+        self.sampleRate = newRate
+        self.rt.sampleRate = newRate
+        self.rt.intervalSamples = self.intervalSamplesFor(self.currentBpm)
+        self.freeClickBuffers()
+        self.synthesizeClicks()
+        self.setupSourceNode()
+      } else {
+        self.engine.prepare()
+      }
+      if self.rt.running && !self.engine.isRunning {
+        self.ensureEngineRunning()
+      }
     }
   }
 
@@ -418,7 +506,6 @@ public class CadenceAudioModule: Module {
           let reason = AVAudioSession.RouteChangeReason(rawValue: raw),
           reason == .oldDeviceUnavailable,
           rt.running else { return }
-    wasRunningBeforeInterruption = false
     stopPlayback()
     sendEvent("onInterrupted", ["reason": "routeChanged"])
   }
@@ -428,9 +515,7 @@ public class CadenceAudioModule: Module {
   private func teardown() {
     NotificationCenter.default.removeObserver(self)
     if engine.isRunning { engine.stop() }
-    for ptr in rt.bufPtrs { ptr.deallocate() }
-    rt.bufPtrs.removeAll()
-    rt.bufLens.removeAll()
+    freeClickBuffers()
     try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
   }
 }

@@ -110,6 +110,7 @@ class CadenceAudioModule : Module() {
           samplesUntilNextBeat = 0
           running = true
           ensurePlaying()
+          sendEvent("onResumed", emptyMap<String, Any>())
         }
       }
       // AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK：对方允许我们压低音量继续播，保持现状。
@@ -141,7 +142,7 @@ class CadenceAudioModule : Module() {
   override fun definition() = ModuleDefinition {
     Name("CadenceAudio")
 
-    Events("onBeat", "onInterrupted")
+    Events("onBeat", "onInterrupted", "onResumed")
 
     Property("isRunning") { running }
 
@@ -150,6 +151,7 @@ class CadenceAudioModule : Module() {
     Function("start") { bpm: Double ->
       // prepare first: it resolves the device sample rate the interval depends on.
       if (!prepared) prepare(mixWithOthers)
+      wasPlayingBeforeFocusLoss = false
       rampActive = false
       cuePending = false
       currentBpm = clampBpm(bpm)
@@ -162,6 +164,7 @@ class CadenceAudioModule : Module() {
     }
 
     Function("stop") {
+      wasPlayingBeforeFocusLoss = false
       running = false
       applyFocus()
     }

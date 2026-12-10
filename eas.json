@@ -9,6 +9,14 @@
       "distribution": "internal",
       "channel": "development"
     },
+    "development-simulator": {
+      "developmentClient": true,
+      "distribution": "internal",
+      "channel": "development",
+      "ios": {
+        "simulator": true
+      }
+    },
     "preview": {
       "distribution": "internal",
       "channel": "preview"
@@ -30,6 +38,9 @@
   },
   "submit": {
     "production": {
+      "ios": {
+        "ascAppId": "6843742103"
+      },
       "android": {
         "serviceAccountKeyPath": "./secrets/google-play-service-account.json",
         "track": "internal",

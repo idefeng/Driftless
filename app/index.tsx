@@ -42,10 +42,12 @@ export default function Home() {
   const [showTools, setShowTools] = useState(false);
 
   const thermal = getBpmThermalColor(bpm, isDark);
-  // 大屏且高度充足（折叠屏展开竖持 / 平板）时放大主数字与节拍脚印；横持高度不足时保持手机尺寸。
+  // 大屏且高度充足（折叠屏展开竖持 / 平板）时放大主数字与节拍脚印；横持或小屏手机适当收紧。
   const { isLarge, height } = useResponsive();
   const roomy = isLarge && height >= 800;
-  const bpmSize = roomy ? 176 : 138;
+  const compact = !isLarge && height < 740;
+  const bpmSize = roomy ? 176 : compact ? 112 : 138;
+  const bpmLineHeight = Math.ceil(bpmSize * 1.14);
 
   // 播放 = 跑步模式：收起设置项，放大步频数字，整块中心区域可上下滑动 ±1。
   // 暂停 = 准备模式：展示音效 / 共存 / 计划等完整设置。
@@ -139,9 +141,16 @@ export default function Home() {
 
         <Animated.Text
           layout={LinearTransition.duration(280)}
+          allowFontScaling={false}
           style={[
             styles.bpm,
-            { color: c.textStrong, fontSize: bpmSize, lineHeight: bpmSize * 0.92, letterSpacing: -bpmSize * 0.045 },
+            {
+              color: c.textStrong,
+              fontSize: bpmSize,
+              lineHeight: bpmLineHeight,
+              letterSpacing: -bpmSize * 0.045,
+              marginBottom: -Math.round(bpmSize * 0.16),
+            },
             bpmStyle,
           ]}
           accessibilityRole="adjustable"
@@ -154,8 +163,11 @@ export default function Home() {
           {bpm}
         </Animated.Text>
 
-        <Animated.View layout={LinearTransition.duration(280)} style={{ marginTop: isPlaying ? 30 : 18 }}>
-          <FootstepPulse color={thermal.base} glowColor={thermal.glow} size={roomy ? 64 : 50} running={isPlaying} />
+        <Animated.View
+          layout={LinearTransition.duration(280)}
+          style={{ marginTop: isPlaying ? (compact ? 18 : 24) : compact ? 6 : 10 }}
+        >
+          <FootstepPulse color={thermal.base} glowColor={thermal.glow} size={roomy ? 64 : compact ? 44 : 50} running={isPlaying} />
         </Animated.View>
 
         {isPlaying ? (
@@ -173,7 +185,7 @@ export default function Home() {
             key="chips"
             entering={FadeIn.duration(240)}
             exiting={FadeOut.duration(140)}
-            style={styles.chips}
+            style={[styles.chips, compact && styles.chipsCompact]}
           >
             <Pressable
               onPress={cycleSound}
@@ -223,7 +235,7 @@ export default function Home() {
           </Animated.View>
         )}
 
-        <Animated.View layout={LinearTransition.duration(280)} style={{ marginTop: 20 }}>
+        <Animated.View layout={LinearTransition.duration(280)} style={{ marginTop: compact ? 14 : 20 }}>
           <PlayPauseButton playing={isPlaying} onPress={togglePlay} />
         </Animated.View>
       </View>
@@ -285,9 +297,9 @@ const styles = StyleSheet.create({
   bpm: {
     fontFamily: fonts.displayExtraBold,
     fontSize: 138,
-    lineHeight: 138 * 0.92,
+    lineHeight: Math.ceil(138 * 1.14),
     letterSpacing: -6,
-    marginTop: 6,
+    marginTop: 4,
     fontVariant: ['tabular-nums'],
     includeFontPadding: false,
   },
@@ -296,6 +308,9 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 7,
     marginTop: 20,
+  },
+  chipsCompact: {
+    marginTop: 14,
   },
   compactChip: {
     paddingHorizontal: 12,

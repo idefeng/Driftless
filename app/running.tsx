@@ -11,6 +11,7 @@ import { useCadence, formatClock } from '../src/state/CadenceContext';
 import { useI18n } from '../src/i18n/I18nContext';
 import { getBpmThermalColor } from '../src/theme/thermalColor';
 import { MeasuredCadence } from '../src/components/MeasuredCadence';
+import { useResponsive } from '../src/theme/layout';
 
 export default function Running() {
   const { c, isDark } = useTheme();
@@ -26,6 +27,10 @@ export default function Running() {
 
   // Dynamic thermal color for current active cadence during workout
   const thermal = getBpmThermalColor(bpm, isDark);
+  const { isLarge, height } = useResponsive();
+  const compact = !isLarge && height < 740;
+  const bpmSize = compact ? 104 : 130;
+  const bpmLineHeight = Math.ceil(bpmSize * 1.14);
 
   // 秒级倒计时在本地推导
   const [remainingSec, setRemainingSec] = useState(() =>
@@ -124,7 +129,21 @@ export default function Running() {
           </View>
         </View>
 
-        <Text style={[styles.bpm, { color: c.textStrong }]}>{bpm}</Text>
+        <Text
+          allowFontScaling={false}
+          style={[
+            styles.bpm,
+            {
+              color: c.textStrong,
+              fontSize: bpmSize,
+              lineHeight: bpmLineHeight,
+              letterSpacing: -bpmSize * 0.046,
+              marginBottom: -Math.round(bpmSize * 0.16),
+            },
+          ]}
+        >
+          {bpm}
+        </Text>
 
         {/* 固定高度占位：渐进过渡开始/结束时不推动下方布局 */}
         <View style={styles.rampSlot}>
@@ -253,9 +272,9 @@ const styles = StyleSheet.create({
   bpm: {
     fontFamily: fonts.displayExtraBold,
     fontSize: 130,
-    lineHeight: 130 * 0.92,
+    lineHeight: Math.ceil(130 * 1.14),
     letterSpacing: -6,
-    marginTop: 6,
+    marginTop: 4,
     fontVariant: ['tabular-nums'],
     includeFontPadding: false,
   },
